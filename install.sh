@@ -43,6 +43,15 @@ for po in "$ROOT"/po/*.po; do
     msgfmt -o "$PREFIX/share/locale/$lang/LC_MESSAGES/hylki.mo" "$po"
 done
 
+# The binary built from this tree reads <repo>/po/.build before the prefix
+# (see src/i18n.rs), so leave a stale copy there and it shadows the fresh
+# catalogues just installed, showing old wording. Refresh it too, unless this
+# is a root install (where it would end up root-owned).
+if [ "$(id -u)" -ne 0 ] && [ -w "$ROOT/po" ]; then
+    echo "==> Refreshing the source-tree catalogues"
+    bash "$ROOT/tools/build-locale.sh" >/dev/null
+fi
+
 echo "==> Updating caches"
 gtk-update-icon-cache -f -t "$PREFIX/share/icons/hicolor" 2>/dev/null || true
 update-desktop-database "$PREFIX/share/applications" 2>/dev/null || true
