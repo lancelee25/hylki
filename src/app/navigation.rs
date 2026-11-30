@@ -130,14 +130,14 @@ impl AppModel {
             config::save_last_view(config::LastView::default());
         }
         self.close_sidebar_peek();
-        self.mirror_selection(match view {
-            UnifiedView::Kind(kind) if let Some(acc) = account => {
+        self.mirror_selection(match (view, account) {
+            (UnifiedView::Kind(kind), Some(acc)) => {
                 crate::ui::sidebar::Sel::UnifiedKindRow(kind, acc)
             }
-            UnifiedView::Kind(FolderKind::Inbox) => crate::ui::sidebar::Sel::Unified,
-            UnifiedView::Kind(kind) => crate::ui::sidebar::Sel::UnifiedKind(kind),
-            UnifiedView::Filtered => crate::ui::sidebar::Sel::UnifiedFiltered,
-            UnifiedView::Favorites => crate::ui::sidebar::Sel::UnifiedFavorites,
+            (UnifiedView::Kind(FolderKind::Inbox), None) => crate::ui::sidebar::Sel::Unified,
+            (UnifiedView::Kind(kind), None) => crate::ui::sidebar::Sel::UnifiedKind(kind),
+            (UnifiedView::Filtered, _) => crate::ui::sidebar::Sel::UnifiedFiltered,
+            (UnifiedView::Favorites, _) => crate::ui::sidebar::Sel::UnifiedFavorites,
         });
         self.leave_gallery();
         self.showing_contacts = false;

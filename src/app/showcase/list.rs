@@ -251,22 +251,26 @@ impl AppModel {
             let sub = which
                 .strip_prefix("starred@")
                 .and_then(|n| n.parse::<i32>().ok());
-            let pick = move || match which.as_str() {
-                _ if let Some(index) = sub => SidebarInput::KindSubRowSelected {
-                    kind: FolderKind::Starred,
-                    index,
-                },
-                "starred" => SidebarInput::UnifiedKindRowSelected(FolderKind::Starred),
-                "drafts" => SidebarInput::UnifiedKindRowSelected(FolderKind::Drafts),
-                "archive" => SidebarInput::UnifiedKindRowSelected(FolderKind::Archive),
-                "junk" => SidebarInput::UnifiedKindRowSelected(FolderKind::Junk),
-                "trash" => SidebarInput::UnifiedKindRowSelected(FolderKind::Trash),
-                "snoozed" => SidebarInput::UnifiedKindRowSelected(FolderKind::Snoozed),
-                "filtered" => SidebarInput::UnifiedFilteredSelected,
-                "favorites" => SidebarInput::UnifiedFavoritesSelected,
-                "tags" => SidebarInput::UnifiedTagsSelected,
-                "smart" => SidebarInput::SmartRowSelected(0),
-                _ => SidebarInput::UnifiedKindRowSelected(FolderKind::Sent),
+            let pick = move || {
+                if let Some(index) = sub {
+                    return SidebarInput::KindSubRowSelected {
+                        kind: FolderKind::Starred,
+                        index,
+                    };
+                }
+                match which.as_str() {
+                    "starred" => SidebarInput::UnifiedKindRowSelected(FolderKind::Starred),
+                    "drafts" => SidebarInput::UnifiedKindRowSelected(FolderKind::Drafts),
+                    "archive" => SidebarInput::UnifiedKindRowSelected(FolderKind::Archive),
+                    "junk" => SidebarInput::UnifiedKindRowSelected(FolderKind::Junk),
+                    "trash" => SidebarInput::UnifiedKindRowSelected(FolderKind::Trash),
+                    "snoozed" => SidebarInput::UnifiedKindRowSelected(FolderKind::Snoozed),
+                    "filtered" => SidebarInput::UnifiedFilteredSelected,
+                    "favorites" => SidebarInput::UnifiedFavoritesSelected,
+                    "tags" => SidebarInput::UnifiedTagsSelected,
+                    "smart" => SidebarInput::SmartRowSelected(0),
+                    _ => SidebarInput::UnifiedKindRowSelected(FolderKind::Sent),
+                }
             };
             let sb = self.sidebar.sender().clone();
             let p = pick.clone();
